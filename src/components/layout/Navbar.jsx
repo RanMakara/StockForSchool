@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import Button from "../common/Button";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
-import { cn } from "../../utils/helpers";
 
 export default function Navbar({ onMenuClick, logo, systemName }) {
   const { currentUser, logout } = useAuth();

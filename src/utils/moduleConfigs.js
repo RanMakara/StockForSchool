@@ -1,4 +1,4 @@
-import { formatDate, formatDateTime, formatNumber, initials } from "./helpers";
+import { formatDate, formatNumber, initials } from "./helpers";
 import { fileToDataUrl, createAvatarDataUrl } from "./helpers";
 import { ITEM_CATEGORIES, ASSIGN_TO_TYPES, ORDER_STATUS_OPTIONS, RECORD_STATUS_OPTIONS, ASSIGN_STATUS_OPTIONS, RECEIVING_STATUS_OPTIONS, RETURN_CONDITION_OPTIONS, USER_ROLE_OPTIONS } from "./constants";
 import Badge from "../components/common/Badge";
@@ -36,9 +36,7 @@ function applyDateRange(rows, from, to, accessor = (row) => row.date) {
 function resolveItemName(app, id) {
   return app.getItemName(id);
 }
-function resolveDepartmentName(app, id) {
-  return app.getDepartmentName(id);
-}
+// Removed unused resolveDepartmentName
 function resolveSupplierName(app, id) {
   return app.getSupplierName(id);
 }

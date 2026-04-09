@@ -24,7 +24,7 @@ export function ThemeProvider({ children }) {
     themeMode: theme.mode,
     setTheme,
     toggleTheme,
-  }), [theme.mode]);
+  }), [theme.mode, setTheme, toggleTheme]); // ✅ Added missing dependencies
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
