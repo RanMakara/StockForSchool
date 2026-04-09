@@ -8,12 +8,11 @@ import Select from "./Select";
 import Badge from "./Badge";
 import Table from "./Table";
 import ConfirmDialog from "./ConfirmDialog";
-import EmptyState from "./EmptyState";
 import Breadcrumb from "./Breadcrumb";
-import { formatDateTime, normalizeText, toTitleCase } from "../../utils/helpers";
+import { formatDateTime, normalizeText } from "../../utils/helpers";
 import useDebounce from "../../hooks/useDebounce";
 import { useApp } from "../../context/AppContext";
-import { validateImageFile, required, isEmail, isNumber } from "../../utils/validators";
+import { required, isEmail, isNumber } from "../../utils/validators";
 
 function getFieldError(field, value, values) {
   if (field.required && !required(value)) return `${field.label} is required.`;
@@ -25,15 +24,13 @@ function getFieldError(field, value, values) {
   return "";
 }
 
-function renderField(field, value, onChange, error, optionsLookup) {
+function renderField(field, value, onChange, error) {
   const commonProps = {
     name: field.name,
     value: value ?? "",
     onChange,
     required: field.required,
     placeholder: field.placeholder,
-    helperText: field.helperText,
-    error,
   };
 
   switch (field.type) {
@@ -52,7 +49,7 @@ function renderField(field, value, onChange, error, optionsLookup) {
 
     case "select":
       return (
-        <Select label={field.label} error={error} {...commonProps}>
+        <Select label={field.label} value={value ?? ""} onChange={onChange} error={error}>
           <option value="">Select {field.label}</option>
           {(field.options || []).map((opt) => (
             <option key={opt.value || opt} value={opt.value || opt}>
@@ -63,7 +60,7 @@ function renderField(field, value, onChange, error, optionsLookup) {
       );
 
     default:
-      return <Input type={field.type || "text"} label={field.label} {...commonProps} />;
+      return <Input type={field.type || "text"} label={field.label} {...commonProps} error={error} />;
   }
 }
 
@@ -72,7 +69,6 @@ export default function CrudPage({ config, mode = "list" }) {
   const navigate = useNavigate();
   const params = useParams();
 
-  // ✅ FIX: memoized collection
   const collection = useMemo(() => {
     return app.appData?.[config.collection] || [];
   }, [app.appData, config.collection]);
@@ -88,7 +84,6 @@ export default function CrudPage({ config, mode = "list" }) {
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
-  // ✅ FIX useEffect deps
   useEffect(() => {
     if (mode === "form") {
       setFormValues(config.getInitialValues ? config.getInitialValues(editingRecord, app) : {});
@@ -96,7 +91,6 @@ export default function CrudPage({ config, mode = "list" }) {
     }
   }, [mode, editingRecord, config, app]);
 
-  // ✅ rows
   const rows = useMemo(() => {
     let result = [...collection];
 
@@ -131,7 +125,7 @@ export default function CrudPage({ config, mode = "list" }) {
     navigate(config.basePath);
   };
 
-  // ================= LIST =================
+  // ===== LIST =====
   if (mode === "list") {
     return (
       <>
@@ -169,7 +163,7 @@ export default function CrudPage({ config, mode = "list" }) {
     );
   }
 
-  // ================= FORM =================
+  // ===== FORM =====
   if (mode === "form") {
     return (
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -179,8 +173,7 @@ export default function CrudPage({ config, mode = "list" }) {
               f,
               formValues[f.name],
               (e) => setFormValues({ ...formValues, [f.name]: e.target.value }),
-              formErrors[f.name],
-              app
+              formErrors[f.name]
             )}
           </div>
         ))}
@@ -197,7 +190,7 @@ export default function CrudPage({ config, mode = "list" }) {
     );
   }
 
-  // ================= DETAIL =================
+  // ===== DETAIL =====
   return (
     <Card>
       <CardHeader>
@@ -208,15 +201,17 @@ export default function CrudPage({ config, mode = "list" }) {
         <p>Created: {formatDateTime(editingRecord?.createdAt)}</p>
         <Badge>{editingRecord?.status}</Badge>
 
-        <Button onClick={() => navigate(config.basePath)} icon={ArrowLeft}>
-          Back
-        </Button>
-        <Button onClick={() => navigate(`${config.basePath}/${editingRecord.id}/edit`)} icon={Edit}>
-          Edit
-        </Button>
-        <Button onClick={() => window.print()} icon={FileDown}>
-          Print
-        </Button>
+        <div className="flex gap-2 mt-4">
+          <Button onClick={() => navigate(config.basePath)} icon={ArrowLeft}>
+            Back
+          </Button>
+          <Button onClick={() => navigate(`${config.basePath}/${editingRecord.id}/edit`)} icon={Edit}>
+            Edit
+          </Button>
+          <Button onClick={() => window.print()} icon={FileDown}>
+            Print
+          </Button>
+        </div>
       </CardBody>
     </Card>
   );
